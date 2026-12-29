@@ -43,6 +43,10 @@ export async function POST(req: Request) {
     return json({ error: "Geçersiz istek gövdesi." }, 400);
   }
 
+  if (!process.env.GROQ_API_KEY) {
+    return json({ error: "Sunucuda Groq anahtarı yapılandırılmamış." }, 500);
+  }
+
   const system = [
     "Sen deneyimli bir eğitim koçu ve pedagogsun. Türk velilere çocuklarının yaş grubuna uygun, kanıta dayalı pratik tavsiyeler veriyorsun.",
     "Kesin tıbbi/psikiyatrik tanı vermeden; 'önerilir', 'olabilir', 'denenebilir' gibi ifadelerle konuşursun.",
@@ -64,7 +68,7 @@ export async function POST(req: Request) {
     return json(object);
   } catch (err) {
     console.error("[veli] failed:", err);
-    return json({ error: "Yanıt üretilemedi." }, 502);
+    return json({ error: "Yanıt üretilemedi. Lütfen biraz sonra tekrar dene." }, 502);
   }
 }
 

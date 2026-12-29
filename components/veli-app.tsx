@@ -38,7 +38,7 @@ const ORNEK_SORULAR = [
 ];
 
 const BTN_PRIMARY =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-navy px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-navy/90 disabled:opacity-50 dark:bg-brand-turquoise dark:text-brand-navy";
+  "inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-navy px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-navy/90 disabled:opacity-50 dark:bg-brand-turquoise dark:text-slate-950";
 const CARD =
   "rounded-2xl border border-slate-200 bg-white/80 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/60";
 const MUTED = "text-slate-500 dark:text-slate-400";
@@ -64,11 +64,13 @@ export function VeliApp() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question, ageGroup: age }),
       });
-      const data = await r.json();
-      if (!r.ok) setError(data.error ?? "Bilinmeyen hata.");
-      else setResult(data as Result);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Ağ hatası.");
+      // Platform errors (e.g. timeouts) are not JSON.
+      const data = await r.json().catch(() => null);
+      if (!r.ok || !data) {
+        setError(data?.error ?? "Sunucu yanıt veremedi. Lütfen biraz sonra tekrar dene.");
+      } else setResult(data as Result);
+    } catch {
+      setError("Bağlantı hatası. İnternetini kontrol edip tekrar dene.");
     } finally {
       setLoading(false);
     }
@@ -116,6 +118,8 @@ export function VeliApp() {
               </label>
               <textarea
                 value={question}
+                maxLength={1500}
+                aria-label="Sorun"
                 onChange={(e) => setQuestion(e.target.value)}
                 placeholder="Serbestçe yaz. Örn: Çocuğum sürekli telefonda, kitap okumuyor…"
                 className="block h-36 w-full resize-y rounded-lg border border-slate-300 bg-white p-3 text-sm leading-relaxed shadow-inner outline-none focus:border-brand-turquoise focus:ring-2 focus:ring-brand-turquoise/30 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
@@ -141,7 +145,7 @@ export function VeliApp() {
               )}
             </button>
             <p className={cn("text-[11px]", MUTED)}>
-              Saatte 20 soru sınırı var.
+              Saatte 20 soru sınırı var · {question.length}/1500 karakter
             </p>
           </div>
         </div>
